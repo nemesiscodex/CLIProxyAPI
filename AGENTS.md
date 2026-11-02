@@ -16,6 +16,9 @@ go build -o test-output ./cmd/server && rm test-output # Verify compile (REQUIRE
 ```
 - Common flags: `--config <path>`, `--tui`, `--standalone`, `--local-model`, `--no-browser`, `--oauth-callback-port <port>`
 
+## Trying a change
+Julio runs this fork from local `main`: launchd agent `com.nemesiscodex.cliproxyapi` runs `/Users/julio/personal/CLIProxyAPI/cli-proxy-api`. Once the tests and the compile check pass, commit the change and merge it into local `main` without asking; commit only the files you changed, and never push. Then rebuild with `go build -o cli-proxy-api ./cmd/server` in this checkout, restart with `launchctl kickstart -k gui/$(id -u)/com.nemesiscodex.cliproxyapi`, and confirm it listens on port 8317. The proxy carries Julio's agent sessions, so tell him that a restart drops their requests in flight.
+
 ## Config
 - Default config: `config.yaml` (template: `config.example.yaml`)
 - `.env` is auto-loaded from the working directory
