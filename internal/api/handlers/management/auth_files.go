@@ -751,6 +751,7 @@ func (h *Handler) buildAuthFileEntryLocked(auth *coreauth.Auth, quota authFileQu
 	if claims := extractCodexIDTokenClaims(auth); claims != nil {
 		entry["id_token"] = claims
 	}
+	addClaudeOrganization(entry, auth)
 	// Expose priority from Attributes (set by synthesizer from JSON "priority" field).
 	// Fall back to Metadata for auths registered via UploadAuthFile (no synthesizer).
 	if p := strings.TrimSpace(authAttribute(auth, "priority")); p != "" {
@@ -1064,6 +1065,28 @@ func authEmail(auth *coreauth.Auth) string {
 		}
 	}
 	return ""
+}
+
+// addClaudeOrganization lists the organization of a Claude credential. One Claude login
+// can belong to several organizations, each with its own quota, so the email alone does
+// not name the account. Clients such as T3 Code read a workspace only from
+// id_token.chatgpt_account_id, so the organization id is also sent there.
+func addClaudeOrganization(entry gin.H, auth *coreauth.Auth) {
+	if auth == nil || auth.Metadata == nil || !strings.EqualFold(strings.TrimSpace(auth.Provider), "claude") {
+		return
+	}
+	if name, ok := auth.Metadata["organization_name"].(string); ok && strings.TrimSpace(name) != "" {
+		entry["organization_name"] = strings.TrimSpace(name)
+	}
+	orgID, _ := auth.Metadata["organization_uuid"].(string)
+	orgID = strings.TrimSpace(orgID)
+	if orgID == "" {
+		return
+	}
+	entry["organization_uuid"] = orgID
+	if _, exists := entry["id_token"]; !exists {
+		entry["id_token"] = gin.H{"chatgpt_account_id": orgID}
+	}
 }
 
 func authAttribute(auth *coreauth.Auth, key string) string {
