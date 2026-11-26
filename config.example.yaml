@@ -138,6 +138,8 @@ access:
   #   - Upstream API keys under api-keys: "<provider>:apikey:<hash>" (e.g. match every Claude
   #     key with "claude:apikey:*"); OpenAI-compatible providers use
   #     "openai-compatibility:<name>:<hash>".
+  # GET /v1/quota-limits, called with a client key, returns the current Claude and Codex quota
+  # windows of the credentials that key may use, in T3 Code's HTTP quota source format.
   # key-credentials:
   #   - key: "your-api-key-2"
   #     credentials:
